@@ -1,7 +1,35 @@
+## Summary
+
 A Marrow DSL boils down to two things: DSL metadata registration and processing customization, represented as a class registered via `entry_points` under the `marrow.dsl` namespace, and; one or more transformation classes registered under the `entry_points` namespace for your named DSL which are used to inspect, claim, and transform lines of input.
+
+The mechanism by which transformation is triggered may be somewhat alien: Python unicode decoding hooks for source files, executed when opening the source file, prior to parsing, compilation, byte code storage, and evaluation during import. To control this magic requires use of _encoding declaration_.
+
+
+### Naming of Encodings
+
+DSLs may have flags and simple options associated with them. Due to limitations on the way Python searches for encoding prefixes on source files, the names available are restricted.
+
+* Within the general name for a specific DSL, any alphanumeric characters (`a-z`, `0-9`, regardless of case) may be used. This name is parsed early and used to look up the appropriate named metadata `entry_point` from the `marrow.dsl` namespace. E.g.: `cinje`
+
+* Allowed flags must be declared via `FLAGS` DSL metadata and are enabled within individual encoding declarations as suffixes on the name, each prefixed with a period. Multiple may be concatenated. E.g. the `raw` and `unsafe` flags on the `cinje` encoding: `cinje.raw.unsafe`
+
+* Canonical ordering of flags is lexicographically sorted.
+
+* Flags conform to the same naming restrictions as DSL names, additionally allowing hyphens if so declared.
+
+* Options are identified as hyphen-separated key value pairs. These are kept unambiguous from flags containing hyphens by the explicit declaration of allowed flags in the DSL metadata. Allowed options are defined through assignment of `__slots__` explicitly naming options to allocate storage for.
+
+* Restrictions on options are as per flags. Though values may contain multiple hyphens, the key can not contain any. Numeric-seeming values will be cast to integers automatically during encoding declaration parsing.
+
+
+##### TODO
+
+* bnf syntax
 
 
 ## Metadata
+
+
 
 * 
 
@@ -10,21 +38,21 @@ A Marrow DSL boils down to two things: DSL metadata registration and processing 
 
 Transformation is a stack-based, almost coroutine-like streaming process utilizing Python's `yield` syntax extensively. Individual transformers cooperate to construct the working context as they go, with block transformers manipulating whole lines, and inline transformers manipulating substrings of a line. Additionally, block transformers may be unbuffered, where they may generate one or more lines in response to a line, or buffered, where they act as context managers helping to subdivide the source text into logical sections by constructing "nested" (though not really) buffers.
 
-
-### Lines
-
 Two fundamental classes power the transformation process:
 
 * `Line` defines the content, context, and metadata for a line of source input or transformed output. This includes such Python metadata as scope (denoted by indentation in the output), buffer membership, classification, or source line number.
 
 * `Lines` represents a contextual buffer. Initially there are two: one representing the entirety of the source input, the other representing the translated output generated so far. As mentioned in the transformation summary, block transformers may construct additional buffers to collect multiple lines while waiting for an exit condition (e.g. capturing function contents by entering on a `def` declaration, exiting on a reduction in scope). As such, `Lines` also tracks the stack of context managers operating upon it.
 
+Individual DSLs may override the specific `Line` and `Lines` implementations in use to further specialize behaviour.
 
-### Lines
+
+### Logical Lines
 
 * common metadata
 * extended metadata
 * origin tracing
+* continuation
 
 
 ### Buffers
