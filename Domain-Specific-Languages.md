@@ -1,6 +1,6 @@
 Domain specific languages allow you to write code in ways more optimized to specialized tasks. These can often be thought of as interpreters for programming languages other than the one the interpreter is written in, and you may already be familiar with a few, such as template engines, or testing frameworks.
 
-Marrow DSL takes a simpler approach, treating the code fundamentally as lines of input text which trigger transformations instead of implementing a complete lexer, parser, nor abstract syntax tree (AST) representation and code generation, resulting in a basic DSL framework less than a quarter the size of an average template engine.
+Marrow DSL takes a simpler approach: treating the code fundamentally as lines of input text which trigger transformations instead of implementing a complete lexer, parser, nor abstract syntax tree (AST) representation and code generation, resulting in a basic DSL framework less than a quarter the size of an average template engine.
 
 **Note:** Lexing, parsing, and AST functionality _is_ provided by Python itself and can be used to accomplish the needs of a transformer, if absolutely required.
 
